@@ -2,8 +2,23 @@
 - name: Verify
   hosts: all
   become: true
-  gather_facts: false
+  gather_facts: true
 
   tasks:
     - name: Check if connection still works
       ansible.builtin.ping:
+
+    - name: Read the dnf-automatic configuration
+      ansible.builtin.slurp:
+        src: /etc/dnf/automatic.conf
+      register: auto_update_verify_conf
+      when:
+        - ansible_facts['os_family'] == "RedHat"
+
+    - name: Test if the emitter is configured
+      ansible.builtin.assert:
+        that:
+          - "'emit_via = stdio' in (auto_update_verify_conf.content | b64decode)"
+        quiet: true
+      when:
+        - ansible_facts['os_family'] == "RedHat"
