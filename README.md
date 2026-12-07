@@ -51,10 +51,6 @@ auto_update_update_cmd: default
 # (RedHat like systems only) Whether a message should be emitted when updates are available, were downloaded, or applied.
 auto_update_message: false
 
-# (RedHat like systems only) How messages about updates are emitted. The value is a comma separated string with
-# one or more of these choices: email, stdio, motd.
-auto_update_message_emitters: stdio
-
 # Whether updates should be downloaded when they are available.
 auto_update_download_updates: true
 
@@ -64,6 +60,10 @@ auto_update_apply_updates: false
 
 # Maximum amout of time to randomly sleep, in minutes.
 auto_update_random_sleep: 360
+
+# (RedHat like systems only) How messages about updates are emitted. The value is a comma separated string with
+# one or more of these choices: email, stdio, motd.
+auto_update_message_emitters: stdio
 ```
 
 ## [Requirements](#requirements)
