@@ -17,6 +17,26 @@
     src: "{{ auto_update_config_file }}.j2"
     dest: "{{ auto_update_config_directory }}/{{ auto_update_config_file }}"
     mode: "0644"
+  when:
+    - ansible_facts['os_family'] != "Suse"
+
+- name: Configure auto_update using a systemd service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - auto_update.service
+    - auto_update.timer
+  notify:
+    - Reload systemd
+  when:
+    - ansible_facts['os_family'] == "Suse"
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: Start and enable auto_update
   ansible.builtin.service:

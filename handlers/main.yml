@@ -1,0 +1,6 @@
+---
+# handlers file for auto_update
+
+- name: Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true

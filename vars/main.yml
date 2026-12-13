@@ -2,6 +2,7 @@
 # vars file for auto_update
 
 _auto_update_packages:
+  default: []
   Debian:
     - unattended-upgrades
     - apt-listchanges
@@ -34,5 +35,20 @@ _auto_update_services:
     - yum-cron.service
   RedHat:
     - dnf-automatic.timer
+  Suse:
+    - auto_update.timer
 
 auto_update_services: "{{ _auto_update_services[ansible_facts['os_family'] ~ '-' ~ ansible_facts['distribution_major_version']] | default(_auto_update_services[ansible_facts['os_family']] | default(_auto_update_services['default'] )) }}"
+
+# openSUSE has no packaged automatic update tool, so this role places a systemd service and timer that run zypper.
+# Tumbleweed is a rolling release: it has no patches, so it uses `dup` instead of `patch`.
+_auto_update_zypper_command:
+  default: patch
+  openSUSE Tumbleweed: dup
+
+auto_update_zypper_command: "{{ _auto_update_zypper_command[ansible_facts['distribution']] | default(_auto_update_zypper_command['default']) }}"
+
+# Downloading updates is the minimum; applying updates is optional. Without downloading, only the repositories are refreshed.
+auto_update_zypper_exec: >-
+  /usr/bin/zypper --non-interactive
+  {% if auto_update_download_updates %}{{ auto_update_zypper_command }}{% if not auto_update_apply_updates %} --download-only{% endif %}{% else %}refresh{% endif %}
